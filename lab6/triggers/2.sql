@@ -66,6 +66,9 @@ BEGIN
 END;
 $$;
 
+
+DROP TRIGGER IF EXISTS tr_courier_route_stat ON OrderDelivery;
+
 CREATE TRIGGER tr_courier_route_stat
 BEFORE INSERT OR UPDATE OR DELETE
 ON OrderDelivery

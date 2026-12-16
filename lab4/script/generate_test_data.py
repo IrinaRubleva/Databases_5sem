@@ -9,7 +9,7 @@ from faker import Faker
 DB_NAME = "samokatka"
 DB_USER = "postgres"
 DB_HOST = "localhost"
-DB_PORT = "5432"
+DB_PORT = "5433"
 
 SCALE = {
     "darkstores": 3,

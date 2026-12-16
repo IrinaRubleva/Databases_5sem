@@ -30,7 +30,14 @@ BEGIN
     
     -- при изменении логика должна отличатся от вставки. т.к. мы можем проссумировать значение дважды
     IF TG_OP = 'UPDATE' THEN
-        res_cnt_act := res_cnt_act - OLD.reserved_quantity;
+        IF OLD.status = 'Active'
+        AND OLD.ID_Batch = NEW.ID_Batch THEN
+            res_cnt_act := res_cnt_act - OLD.reserved_quantity;
+        END IF;
+    END IF;
+
+    IF NEW.status IS DISTINCT FROM 'Active' THEN
+        RETURN NEW;
     END IF;
 
     res_available := res_cur_bl - res_cnt_act;
@@ -43,6 +50,7 @@ END;
 $$;
 
 
+DROP TRIGGER IF EXISTS controle_reserve ON Reserve;
 CREATE TRIGGER controle_reserve
 BEFORE INSERT OR UPDATE On Reserve
 FOR EACH ROW

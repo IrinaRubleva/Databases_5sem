@@ -51,19 +51,30 @@ BEGIN
         remaining_qty := v_position.quantity;
         
         FOR v_batch IN
-            SELECT ID_Batch, current_balance, expiration_date
-              FROM Batch
-             WHERE ID_Product = v_position.ID_Product
-               AND ID_Darkstore = darkstore_id
-               AND expiration_date > NOW()
-               AND current_balance > 0
-               AND status = 'Available'
-             ORDER BY expiration_date ASC
-               FOR UPDATE
+            SELECT b.ID_Batch,
+                b.expiration_date,
+                b.current_balance - (
+                    SELECT COALESCE(SUM(r.reserved_quantity), 0)
+                    FROM Reserve r
+                    WHERE r.ID_Batch = b.ID_Batch
+                        AND r.status = 'Active'
+                ) AS available_balance
+            FROM Batch b
+            WHERE b.ID_Product = v_position.ID_Product
+            AND b.ID_Darkstore = darkstore_id
+            AND b.expiration_date > NOW()
+            AND b.current_balance > 0
+            AND b.status = 'Available'
+            ORDER BY b.expiration_date ASC
+            FOR UPDATE
         LOOP
             EXIT WHEN remaining_qty <= 0;
             
-            reserve_qty := LEAST(remaining_qty, v_batch.current_balance);
+            IF v_batch.available_balance <= 0 THEN
+                CONTINUE;
+            END IF;
+
+            reserve_qty := LEAST(remaining_qty, v_batch.available_balance);
             
             INSERT INTO Reserve (ID_Batch, ID_OrderPosition, reserved_quantity, expires_at)
             VALUES (v_batch.ID_Batch, v_position.ID_OrderPosition, reserve_qty, v_batch.expiration_date);

@@ -2,11 +2,11 @@
 BEGIN;
 
 DELETE FROM Reserve
-WHERE ID_Batch = 327
+WHERE ID_Batch = 328
 AND ID_OrderPosition IN (2220, 2221);
 
 UPDATE Batch SET current_balance = 1
-WHERE ID_Batch = 327;
+WHERE ID_Batch = 328;
 
 COMMIT;
 
@@ -17,7 +17,7 @@ INSERT INTO Reserve (
     ID_Batch, ID_OrderPosition,
     reserved_quantity, expires_at, status
 )
-VALUES (327, 2220, 1,
+VALUES (328, 2220, 1,
         NOW() + INTERVAL '30 minutes', 'Active');
 
 -- Шаг2 T2: 
@@ -27,7 +27,7 @@ INSERT INTO Reserve (
     ID_Batch, ID_OrderPosition,
     reserved_quantity, expires_at, status
 )
-VALUES (327, 2221, 1,
+VALUES (328, 2221, 1,
         NOW() + INTERVAL '30 minutes', 'Active');
 
 -- Шаг3 T1
@@ -47,5 +47,5 @@ SELECT b.init_quantity,
 FROM Batch b
 LEFT JOIN Reserve r ON r.ID_Batch = b.ID_Batch
     AND r.status = 'Active'
-WHERE b.ID_Batch = 327
+WHERE b.ID_Batch = 328
 GROUP BY b.ID_Batch;
